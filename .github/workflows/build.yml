@@ -1,3 +1,4 @@
+
 name: Build Claude Client
 
 on:
@@ -38,16 +39,27 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Trouver le dossier du launcher
+        id: find
+        shell: bash
+        run: |
+          f=$(grep -rl '"claude-client-launcher"' --include=package.json . --exclude-dir=node_modules | head -n 1)
+          if [ -z "$f" ]; then
+            echo "package.json du launcher introuvable : le dossier ClaudeLauncher n'a pas été envoyé sur GitHub."
+            exit 1
+          fi
+          echo "Launcher trouvé dans : $(dirname "$f")"
+          echo "dir=$(dirname "$f")" >> "$GITHUB_OUTPUT"
       - name: Installer les dépendances
-        working-directory: ClaudeLauncher
+        working-directory: ${{ steps.find.outputs.dir }}
         run: npm install
       - name: Construire l'installeur Windows
-        working-directory: ClaudeLauncher
+        working-directory: ${{ steps.find.outputs.dir }}
         run: npm run dist
       - uses: actions/upload-artifact@v4
         with:
           name: launcher
-          path: ClaudeLauncher/dist/Claude-Client-Setup.exe
+          path: ${{ steps.find.outputs.dir }}/dist/Claude-Client-Setup.exe
 
   release:
     name: Publier
@@ -63,7 +75,6 @@ jobs:
           tag_name: latest
           name: Dernière version
           make_latest: true
-          files:
+          files: |
             out/claude-client.jar
             out/Claude-Client-Setup.exe
-      
