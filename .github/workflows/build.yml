@@ -1,9 +1,15 @@
 name: Build Claude Client
+
 on:
   push:
   workflow_dispatch:
+
+permissions:
+  contents: write
+
 jobs:
-  build:
+  mod:
+    name: Compiler le mod
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -17,7 +23,47 @@ jobs:
       - name: Compiler le mod
         working-directory: ClaudeClient
         run: gradle build
+      - name: Renommer le .jar
+        run: find ClaudeClient/build/libs -name '*.jar' ! -name '*-sources.jar' -exec cp {} claude-client.jar \;
       - uses: actions/upload-artifact@v4
         with:
-          name: claude-client
-          path: ClaudeClient/build/libs/*.jar
+          name: mod
+          path: claude-client.jar
+
+  launcher:
+    name: Compiler le launcher
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Installer les dépendances
+        working-directory: ClaudeLauncher
+        run: npm install
+      - name: Construire l'installeur Windows
+        working-directory: ClaudeLauncher
+        run: npm run dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: launcher
+          path: ClaudeLauncher/dist/Claude-Client-Setup.exe
+
+  release:
+    name: Publier
+    needs: [mod, launcher]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Dernière version
+          make_latest: true
+          files:
+            out/claude-client.jar
+            out/Claude-Client-Setup.exe
+      
