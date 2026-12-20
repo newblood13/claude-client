@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://mc-heads.net data:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Claude Client</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- Barre de titre -->
+  <header class="titlebar">
+    <div class="tb-title">
+      <svg viewBox="0 0 64 64" width="16" height="16" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#d97757"/><path d="M42 21a16 16 0 1 0 0 22" stroke="#1a1512" stroke-width="7" fill="none" stroke-linecap="round"/></svg>
+      Claude Client
+    </div>
+    <div class="tb-btns">
+      <button id="btn-min" aria-label="Réduire"><svg viewBox="0 0 12 12"><path d="M2 6h8"/></svg></button>
+      <button id="btn-max" aria-label="Agrandir"><svg viewBox="0 0 12 12"><rect x="2.5" y="2.5" width="7" height="7"/></svg></button>
+      <button id="btn-close" class="close" aria-label="Fermer"><svg viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button>
+    </div>
+  </header>
+
+  <!-- Barre latérale -->
+  <nav class="sidebar">
+    <div class="logo">
+      <svg viewBox="0 0 64 64" width="38" height="38" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#d97757"/><path d="M42 21a16 16 0 1 0 0 22" stroke="#1a1512" stroke-width="7" fill="none" stroke-linecap="round"/></svg>
+    </div>
+
+    <button class="nav active" data-page="home">
+      <svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+      <span>Accueil</span>
+    </button>
+    <button class="nav" data-page="mods">
+      <svg viewBox="0 0 24 24"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M12 12l9-5M12 12v10M12 12L3 7"/></svg>
+      <span>Mods</span>
+    </button>
+    <button class="nav" data-page="code">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7.5 9.5l3 2.5-3 2.5M13 15h4"/></svg>
+      <span>Claude Code</span>
+    </button>
+    <button class="nav" data-page="settings">
+      <svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+      <span>Réglages</span>
+    </button>
+
+    <div class="spacer"></div>
+
+    <button class="account-btn" id="account-btn" title="Compte">
+      <span class="avatar" id="side-avatar"></span>
+      <span class="account-name" id="side-name">Connexion</span>
+    </button>
+  </nav>
+
+  <main class="content">
+
+    <!-- ACCUEIL -->
+    <section class="page active" id="page-home">
+      <div class="home-grid">
+        <div class="home-main">
+          <div class="hero">
+            <svg class="hero-art" viewBox="0 0 320 320" aria-hidden="true">
+              <defs>
+                <linearGradient id="gTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3b394"/><stop offset="1" stop-color="#e58d6c"/></linearGradient>
+                <linearGradient id="gLeft" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d97757"/><stop offset="1" stop-color="#a9502f"/></linearGradient>
+                <linearGradient id="gRight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8603f"/><stop offset="1" stop-color="#7c3a22"/></linearGradient>
+              </defs>
+              <g transform="translate(160 40)">
+                <polygon points="0,0 110,62 0,124 -110,62" fill="url(#gTop)"/>
+                <polygon points="-110,62 0,124 0,254 -110,192" fill="url(#gLeft)"/>
+                <polygon points="110,62 0,124 0,254 110,192" fill="url(#gRight)"/>
+                <path d="M0 124v130M-110 62L0 124l110-62" stroke="rgba(0,0,0,.18)" stroke-width="2" fill="none"/>
+                <g fill="rgba(255,255,255,.16)">
+                  <polygon points="-20,40 20,62 -20,84 -60,62"/>
+                </g>
+              </g>
+            </svg>
+            <div class="hero-text">
+              <span class="chip">Minecraft <b id="mc-version">1.21.1</b> · Fabric</span>
+              <h1>Claude Client</h1>
+              <p>FPS, CPS, keystrokes, zoom, armure et plus encore. Tout est installé et mis à jour automatiquement.</p>
+            </div>
+          </div>
+
+          <div class="play-row">
+            <button class="play-btn" id="play-btn">JOUER</button>
+            <div class="play-info">
+              <div class="play-status">
+                <span id="status-label">Prêt à jouer</span>
+                <span id="status-pct"></span>
+              </div>
+              <div class="progress"><div class="progress-fill" id="progress-fill"></div></div>
+            </div>
+          </div>
+
+          <details class="journal">
+            <summary>Journal du lanceur</summary>
+            <pre id="log"></pre>
+          </details>
+        </div>
+
+        <aside class="home-side">
+          <div class="card">
+            <h3>Modules inclus</h3>
+            <ul class="feature-list">
+              <li><b>FPS</b> et <b>Ping</b></li>
+              <li><b>CPS</b> gauche / droit</li>
+              <li><b>Keystrokes</b> WASD + souris</li>
+              <li><b>Armure</b> et durabilité</li>
+              <li><b>Coordonnées</b></li>
+              <li><b>Zoom</b> fluide</li>
+              <li><b>Fullbright</b> et <b>AutoSprint</b></li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>En jeu</h3>
+            <div class="keys">
+              <div><kbd>Shift droit</kbd><span>Menu des modules</span></div>
+              <div><kbd>C</kbd><span>Zoom</span></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- MODS -->
+    <section class="page" id="page-mods">
+      <div class="page-head">
+        <div>
+          <h2>Mods</h2>
+          <p class="muted">Ajoute des mods en un clic. Les dépendances s'installent toutes seules.</p>
+        </div>
+        <div class="muted small" id="mods-status"></div>
+      </div>
+      <div class="included">
+        <span class="dot"></span> Toujours inclus : <b>Claude Client</b> et <b>Fabric API</b> (mis à jour à chaque lancement)
+      </div>
+      <div class="mods-grid" id="mods-grid"></div>
+    </section>
+
+    <!-- CLAUDE CODE -->
+    <section class="page" id="page-code">
+      <div class="page-head">
+        <div>
+          <h2>Claude Code</h2>
+          <p class="muted">L'assistant de code d'Anthropic, directement depuis ton launcher.</p>
+        </div>
+      </div>
+
+      <div class="code-hero">
+        <div class="term" aria-hidden="true">
+          <div class="term-bar"><i></i><i></i><i></i></div>
+          <div class="term-body">
+            <div><span class="p">&gt;</span> ajoute un module « Potions » à mon client</div>
+            <div class="dim">● Je lis ModuleManager.java…</div>
+            <div class="dim">● Création de PotionsModule.java</div>
+            <div class="ok">✓ Module ajouté et enregistré</div>
+          </div>
+        </div>
+        <div class="code-side">
+          <div class="code-state" id="code-state">Vérification…</div>
+          <div class="btn-row">
+            <button class="btn primary" id="code-install" hidden>Installer Claude Code</button>
+            <button class="btn primary" id="code-open" hidden>Ouvrir Claude Code</button>
+          </div>
+          <p class="muted small" id="code-note"></p>
+        </div>
+      </div>
+
+      <div class="setting col">
+        <div class="s-text">
+          <div class="s-title">Dossier de travail</div>
+          <div class="s-desc" id="code-dir">—</div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="code-reveal">Ouvrir</button>
+          <button class="btn" id="code-choose">Changer</button>
+        </div>
+      </div>
+
+      <p class="muted small about">
+        Claude Code demande un compte Claude payant ou un compte API (le plan gratuit ne l'inclut pas).
+        Au premier lancement, il t'ouvre une page pour te connecter.
+        Astuce : mets le dossier de ton projet Claude Client ici pour lui demander des modifications.
+      </p>
+    </section>
+
+    <!-- RÉGLAGES -->
+    <section class="page" id="page-settings">
+      <div class="page-head">
+        <div>
+          <h2>Réglages</h2>
+          <p class="muted">Tout est enregistré automatiquement.</p>
+        </div>
+      </div>
+
+      <div class="settings">
+        <div class="setting">
+          <div class="s-text">
+            <div class="s-title">Mémoire allouée</div>
+            <div class="s-desc">4 Go suffisent pour la plupart des cas.</div>
+          </div>
+          <div class="s-control ram">
+            <input type="range" id="ram" min="2" max="16" step="1">
+            <span id="ram-val">4 Go</span>
+          </div>
+        </div>
+
+        <div class="setting">
+          <div class="s-text">
+            <div class="s-title">Masquer le launcher pendant le jeu</div>
+            <div class="s-desc">Il revient tout seul quand tu fermes Minecraft.</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="hide"><span></span></label>
+        </div>
+
+        <div class="setting">
+          <div class="s-text">
+            <div class="s-title">Plein écran</div>
+            <div class="s-desc">Lance le jeu directement en plein écran.</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="fullscreen"><span></span></label>
+        </div>
+
+        <div class="setting col">
+          <div class="s-text">
+            <div class="s-title">Dossier du jeu</div>
+            <div class="s-desc" id="gamedir">—</div>
+          </div>
+          <div class="btn-row">
+            <button class="btn" id="open-dir">Ouvrir</button>
+            <button class="btn" id="choose-dir">Changer</button>
+          </div>
+        </div>
+
+        <div class="setting col">
+          <div class="s-text">
+            <div class="s-title">Java (avancé)</div>
+            <div class="s-desc">Laisse vide : Java 21 est téléchargé automatiquement.</div>
+          </div>
+          <input class="input" id="java" placeholder="C:\Program Files\...\bin\javaw.exe" spellcheck="false">
+        </div>
+
+        <div class="setting col">
+          <div class="s-text">
+            <div class="s-title">Arguments JVM (avancé)</div>
+            <div class="s-desc">Séparés par des espaces.</div>
+          </div>
+          <input class="input" id="jvm" placeholder="-XX:+UseG1GC" spellcheck="false">
+        </div>
+      </div>
+
+      <p class="muted small about">Claude Client Launcher <span id="app-version"></span> · Projet indépendant, non affilié à Mojang, Microsoft ou Lunar.</p>
+    </section>
+  </main>
+
+  <!-- Fenêtre de compte -->
+  <div class="modal" id="modal" hidden>
+    <div class="modal-box">
+      <button class="modal-close" id="modal-close" aria-label="Fermer">×</button>
+
+      <div id="acc-logged" hidden>
+        <h2>Ton compte</h2>
+        <div class="profile">
+          <span class="avatar big" id="modal-avatar"></span>
+          <div>
+            <div class="profile-name" id="modal-name"></div>
+            <div class="muted small" id="modal-type"></div>
+          </div>
+        </div>
+        <button class="btn danger full" id="logout">Se déconnecter</button>
+      </div>
+
+      <div id="acc-login">
+        <h2>Connexion</h2>
+        <p class="muted">Connecte-toi pour jouer.</p>
+        <button class="btn primary full" id="login-ms">
+          <svg viewBox="0 0 21 21" width="16" height="16"><rect x="1" y="1" width="9" height="9" fill="#f25022"/><rect x="11" y="1" width="9" height="9" fill="#7fba00"/><rect x="1" y="11" width="9" height="9" fill="#00a4ef"/><rect x="11" y="11" width="9" height="9" fill="#ffb900"/></svg>
+          Se connecter avec Microsoft
+        </button>
+        <div class="or"><span>ou mode hors-ligne</span></div>
+        <div class="offline">
+          <input class="input" id="offline-name" maxlength="16" placeholder="Pseudo" spellcheck="false">
+          <button class="btn" id="login-offline">Continuer</button>
+        </div>
+        <p class="muted small">Le mode hors-ligne permet de jouer en solo, mais pas sur les serveurs en ligne.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

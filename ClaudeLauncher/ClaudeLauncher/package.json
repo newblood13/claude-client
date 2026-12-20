@@ -1,0 +1,45 @@
+{
+  "name": "claude-client-launcher",
+  "version": "1.0.0",
+  "description": "Launcher pour Claude Client (Minecraft Fabric)",
+  "main": "src/main.js",
+  "author": "Claude Client",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --publish never"
+  },
+  "dependencies": {
+    "extract-zip": "^2.0.1",
+    "minecraft-launcher-core": "^3.18.0",
+    "msmc": "^5.0.0"
+  },
+  "devDependencies": {
+    "electron": "^32.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "com.claudeclient.launcher",
+    "productName": "Claude Client",
+    "artifactName": "Claude-Client-Setup.${ext}",
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Claude Client"
+    }
+  }
+}
