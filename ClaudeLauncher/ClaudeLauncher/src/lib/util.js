@@ -1,7 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const { Readable } = require('stream');
-const { pipeline } = require('stream/promises');
+const { once } = require('events');
 const { USER_AGENT } = require('./constants');
 
 async function fetchJson(url) {
@@ -20,12 +19,31 @@ async function download(url, dest, onProgress) {
   let received = 0;
   const tmp = dest + '.part';
 
-  const body = Readable.fromWeb(res.body);
-  body.on('data', (chunk) => {
-    received += chunk.length;
-    if (onProgress) onProgress(received, total);
-  });
-  await pipeline(body, fs.createWriteStream(tmp));
+  // Lecture manuelle du flux : on attend que le disque ait fini d'écrire avant de lire la suite.
+  const out = fs.createWriteStream(tmp);
+  const reader = res.body.getReader();
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      received += value.length;
+      if (!out.write(value)) await once(out, 'drain');
+      if (onProgress) onProgress(received, total);
+    }
+    await new Promise((resolve, reject) => {
+      out.once('error', reject);
+      out.end(resolve);
+    });
+    if (!out.closed) await once(out, 'close');
+    if (total && received !== total) {
+      throw new Error(`Téléchargement incomplet (${received} sur ${total} octets).`);
+    }
+  } catch (err) {
+    out.destroy();
+    fs.rmSync(tmp, { force: true });
+    throw err;
+  }
+  fs.rmSync(dest, { force: true });
   fs.renameSync(tmp, dest);
 }
 
