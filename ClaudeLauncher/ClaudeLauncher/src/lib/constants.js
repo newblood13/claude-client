@@ -20,6 +20,9 @@ module.exports = {
     { slug: 'dynamic-fps', name: 'Dynamic FPS', tag: 'Performance', desc: "Baisse les FPS quand la fenêtre est en arrière-plan." },
     { slug: 'iris', name: 'Iris Shaders', tag: 'Visuel', desc: "Support des shaders (installe aussi Sodium)." },
     { slug: 'modmenu', name: 'Mod Menu', tag: 'Utilitaire', desc: "Liste et configure tes mods depuis le jeu." },
+    { slug: 'moreculling', name: 'MoreCulling', tag: 'Performance', desc: "Ne dessine pas les faces et blocs invisibles : plus de FPS." },
+    { slug: 'placeholder-api', name: 'Text Placeholder API', tag: 'Bibliothèque', desc: "Bibliothèque de texte dynamique utilisée par d'autres mods." },
+    { slug: 'cloth-config', name: 'Cloth Config API', tag: 'Bibliothèque', desc: "Bibliothèque d'écrans de réglages (installée automatiquement si un mod en a besoin)." },
     { slug: 'appleskin', name: 'AppleSkin', tag: 'Utilitaire', desc: "Affiche la faim et la saturation sur la barre de vie." }
   ]
 };
