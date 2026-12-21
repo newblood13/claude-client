@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "package": "com.claudeclient.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "GameRendererMixin",
+    "TitleScreenMixin",
+    "PlayerListHudMixin",
+    "InGameHudMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
