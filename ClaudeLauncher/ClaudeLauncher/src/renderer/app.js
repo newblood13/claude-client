@@ -132,7 +132,6 @@
   }
 
   $('play-btn').onclick = async () => {
-    if (!state.account) { openModal(); return; }
     const res = await api.play();
     if (!res.ok) {
       if (res.code === 'NO_ACCOUNT') openModal();
@@ -289,7 +288,6 @@
     renderAccount();
     renderSettings();
     setPlayState(state.state);
-    if (!state.account) setTimeout(openModal, 350);
   }
   init();
 })();

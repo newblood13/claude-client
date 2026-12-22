@@ -4,13 +4,11 @@ const fs = require('fs');
 const os = require('os');
 const crypto = require('crypto');
 const { spawn, execFile } = require('child_process');
-const { Client, Authenticator } = require('minecraft-launcher-core');
 const { Auth } = require('msmc');
 
+const { launchBedrock } = require('./bedrock');
 const config = require('./lib/config');
 const mods = require('./lib/mods');
-const { ensureJava } = require('./lib/java');
-const { ensureFabric } = require('./lib/fabric');
 const { friendly } = require('./lib/util');
 const { GAME_VERSION, CURATED_MODS } = require('./lib/constants');
 
@@ -71,93 +69,25 @@ function authError(err) {
   return friendly(err);
 }
 
-async function resolveAuth() {
-  const acc = config.get().account;
-  if (!acc) throw new Error('Aucun compte connecté.');
-
-  if (acc.type === 'offline') {
-    return Authenticator.getAuth(acc.name);
-  }
-
-  const authManager = new Auth('select_account');
-  const xbox = await authManager.refresh(config.decrypt(acc.refresh));
-  const token = await xbox.getMinecraft();
-  acc.refresh = config.encrypt(xbox.save());
-  config.save();
-  return token.mclc();
-}
-
-/* ---------- Lancement du jeu ---------- */
+/* ---------- Lancement du jeu (Bedrock) ---------- */
 
 async function play() {
   if (busy) return { ok: false, error: 'Une opération est déjà en cours.' };
-
-  const cfg = config.get();
-  if (!cfg.account) return { ok: false, code: 'NO_ACCOUNT', error: 'Connecte-toi pour jouer.' };
 
   busy = true;
   setState('preparing');
 
   try {
-    const root = cfg.gameDir;
-    fs.mkdirSync(path.join(root, 'mods'), { recursive: true });
-
-    status('Connexion à ton compte…');
-    const authorization = await resolveAuth();
-
-    const javaPath = await ensureJava(cfg, status, progress);
-    const fabricId = await ensureFabric(root, GAME_VERSION, status);
-
-    const ctx = modsContext();
-    await mods.ensureFabricApi(ctx);
-    await mods.ensureClientMod(ctx);
-
-    status('Lancement de Minecraft…');
-
-    const opts = {
-      authorization,
-      root,
-      javaPath,
-      version: { number: GAME_VERSION, type: 'release', custom: fabricId },
-      memory: { max: `${cfg.ramGb}G`, min: `${Math.min(2, cfg.ramGb)}G` },
-      overrides: { detached: false }
-    };
-    if (cfg.fullscreen) opts.window = { fullscreen: true };
-    const extra = cfg.jvmArgs.trim();
-    if (extra) opts.customArgs = extra.split(/\s+/);
-
-    const launcher = new Client();
-    let started = false;
-
-    launcher.on('debug', (m) => log(m));
-    launcher.on('data', (m) => {
-      log(m);
-      if (!started) {
-        started = true;
-        setState('running');
-        if (cfg.hideWhilePlaying && win && !win.isDestroyed()) win.hide();
-      }
-    });
-    launcher.on('progress', (e) => {
-      if (e && e.total) progress(`Téléchargement (${e.type})`, e.task, e.total);
-    });
-    launcher.on('close', (code) => {
-      busy = false;
-      setState('idle', { exitCode: code });
-      if (win && !win.isDestroyed()) {
-        if (!win.isVisible()) win.show();
-        if (code) win.focus();
-      }
-    });
-
-    const proc = await launcher.launch(opts);
-    if (!proc) throw new Error('Le lancement de Minecraft a échoué (voir le journal).');
+    // Bedrock utilise le compte Microsoft déjà connecté sur Windows.
+    await launchBedrock(status);
     return { ok: true };
   } catch (err) {
-    busy = false;
-    setState('idle');
     log('ERREUR : ' + ((err && err.message) || err));
     return { ok: false, error: friendly(err) };
+  } finally {
+    // Le lanceur ne peut pas suivre la fermeture de Bedrock : on libère le bouton.
+    busy = false;
+    setState('idle');
   }
 }
 
